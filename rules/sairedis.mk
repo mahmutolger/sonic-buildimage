@@ -12,6 +12,10 @@ $(LIBSAIREDIS)_RDEPENDS += $(LIBSWSSCOMMON)
 $(LIBSAIREDIS)_DEB_BUILD_OPTIONS = nocheck
 SONIC_DPKG_DEBS += $(LIBSAIREDIS)
 
+# SWITCHDEV mode: compile syncd-vs (derived from libsairedis) with SWITCHDEV_FLAG
+# so the `#ifdef SWITCHDEV_FLAG return 0` guard in syncd/main.cpp takes effect.
+$(LIBSAIREDIS)_BUILD_ENV = DEB_CPPFLAGS_APPEND="-DSWITCHDEV_FLAG"
+
 LIBSAIREDIS_DEV = $(LIBSAIREDIS_NAME)-dev_$(LIBSAIREDIS_VERSION)_$(CONFIGURED_ARCH).deb
 $(eval $(call add_derived_package,$(LIBSAIREDIS),$(LIBSAIREDIS_DEV)))
 

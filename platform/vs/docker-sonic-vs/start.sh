@@ -147,11 +147,16 @@ if [ "$HWSKU" = "brcm_gearbox_vs" ]; then
     supervisorctl start gearsyncd
 fi
 
-supervisorctl start syncd
+# SWITCHDEV mode: skip SAI daemons (syncd/orchagent) — the kernel is the dataplane.
+if [ "${SWITCHDEV_FLAG:-0}" != "1" ]; then
+    supervisorctl start syncd
+fi
 
 supervisorctl start portsyncd
 
-supervisorctl start orchagent
+if [ "${SWITCHDEV_FLAG:-0}" != "1" ]; then
+    supervisorctl start orchagent
+fi
 
 supervisorctl start coppmgrd
 
