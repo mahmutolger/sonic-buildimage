@@ -398,3 +398,90 @@ stderr_syslog=true
 dependent_startup=true
 dependent_startup_wait_for=swssconfig:exited
 {% endif %}
+
+{# Switchdev kernel managers (replace the SAI orch for these features in
+   switchdev mode; started from start.sh only when SWITCHDEV_FLAG=1). #}
+{% if is_fabric_asic == 0 %}
+[program:aclmgrd]
+command=/usr/bin/aclmgrd
+priority={{ swss_priority_base + 19 }}
+autostart=false
+autorestart=false
+stdout_logfile=NONE
+stdout_syslog=true
+stderr_logfile=NONE
+stderr_syslog=true
+dependent_startup=true
+dependent_startup_wait_for=swssconfig:exited
+{% if ENABLE_ASAN == "y" %}
+environment=ASAN_OPTIONS="log_path=/var/log/asan/aclmgrd-asan.log{{ asan_extra_options }}"
+{% endif %}
+{%- endif %}
+
+{% if is_fabric_asic == 0 %}
+[program:mirrormgrd]
+command=/usr/bin/mirrormgrd
+priority={{ swss_priority_base + 20 }}
+autostart=false
+autorestart=false
+stdout_logfile=NONE
+stdout_syslog=true
+stderr_logfile=NONE
+stderr_syslog=true
+dependent_startup=true
+dependent_startup_wait_for=swssconfig:exited
+{% if ENABLE_ASAN == "y" %}
+environment=ASAN_OPTIONS="log_path=/var/log/asan/mirrormgrd-asan.log{{ asan_extra_options }}"
+{% endif %}
+{%- endif %}
+
+{% if is_fabric_asic == 0 %}
+[program:policermgrd]
+command=/usr/bin/policermgrd
+priority={{ swss_priority_base + 21 }}
+autostart=false
+autorestart=false
+stdout_logfile=NONE
+stdout_syslog=true
+stderr_logfile=NONE
+stderr_syslog=true
+dependent_startup=true
+dependent_startup_wait_for=swssconfig:exited
+{% if ENABLE_ASAN == "y" %}
+environment=ASAN_OPTIONS="log_path=/var/log/asan/policermgrd-asan.log{{ asan_extra_options }}"
+{% endif %}
+{%- endif %}
+
+{% if is_fabric_asic == 0 %}
+[program:nvgretunnelmgrd]
+command=/usr/bin/nvgretunnelmgrd
+priority={{ swss_priority_base + 22 }}
+autostart=false
+autorestart=false
+stdout_logfile=NONE
+stdout_syslog=true
+stderr_logfile=NONE
+stderr_syslog=true
+dependent_startup=true
+dependent_startup_wait_for=swssconfig:exited
+{% if ENABLE_ASAN == "y" %}
+environment=ASAN_OPTIONS="log_path=/var/log/asan/nvgretunnelmgrd-asan.log{{ asan_extra_options }}"
+{% endif %}
+{%- endif %}
+
+{% if is_fabric_asic == 0 %}
+[program:qosmgrd]
+command=/usr/bin/qosmgrd
+priority={{ swss_priority_base + 23 }}
+autostart=false
+autorestart=false
+stdout_logfile=NONE
+stdout_syslog=true
+stderr_logfile=NONE
+stderr_syslog=true
+dependent_startup=true
+dependent_startup_wait_for=swssconfig:exited
+{% if ENABLE_ASAN == "y" %}
+environment=ASAN_OPTIONS="log_path=/var/log/asan/qosmgrd-asan.log{{ asan_extra_options }}"
+{% endif %}
+{%- endif %}
