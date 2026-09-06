@@ -48,6 +48,12 @@ module sonic-nvgre-tunnel {
                     type inet:ip-address;
                 }
 
+                leaf dst_ip {
+                    description "Destination (remote VTEP) IP address. Empty means any-remote (decap-only P2MP).";
+
+                    type inet:ip-address;
+                }
+
             }
             /* end of NVGRE_TUNNEL_LIST */
 
