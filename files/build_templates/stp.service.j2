@@ -1,7 +1,7 @@
 [Unit]
 Description=STP container
 Requires=swss.service
-After=swss.service syncd.service
+After=swss.service
 Before=ntp-config.service
 BindsTo=sonic.target
 After=sonic.target
