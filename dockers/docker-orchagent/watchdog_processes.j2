@@ -1,1 +1,6 @@
+{% if QEMU_SWITCHDEV | default(false) %}
+# SAI orchagent watchdog is disabled; kernel managers use critical_processes.
+
+{% else %}
 program:orchagent
+{% endif %}

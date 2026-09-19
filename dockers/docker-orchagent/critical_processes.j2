@@ -1,3 +1,6 @@
+{% if QEMU_SWITCHDEV | default(false) %}
+{% include "switchdev-managers.j2" %}
+{% else %}
 {% set is_fabric_asic = 0 %}
 {% if DEVICE_METADATA.localhost.switch_type %}
 {% if DEVICE_METADATA.localhost.switch_type == "fabric" %}
@@ -20,3 +23,5 @@ program:vxlanmgrd
 program:coppmgrd
 program:tunnelmgrd
 {%- endif %}
+
+{% endif %}

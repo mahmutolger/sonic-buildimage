@@ -29,8 +29,14 @@ RUN apt-get install -f -y libc-ares2 python3-six libnanomsg5 libpcap0.8 libgmp-d
 
 COPY ["start.sh", "/usr/bin/"]
 
+{% if ENABLE_SWITCHDEV == "y" %}
+# Keep the container for host swss peer coordination, without starting SAI.
+COPY ["supervisord.switchdev.conf", "/etc/supervisor/conf.d/supervisord.conf"]
+COPY ["critical_processes.switchdev", "/etc/supervisor/critical_processes"]
+{% else %}
 COPY ["supervisord.conf", "/etc/supervisor/conf.d/"]
 COPY ["critical_processes", "/etc/supervisor/"]
+{% endif %}
 
 FROM $BASE
 

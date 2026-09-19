@@ -33,6 +33,11 @@ $(DOCKER_STP)_CONTAINER_NAME = stp
 $(DOCKER_STP)_RUN_OPT += -t --cap-add=NET_ADMIN --cap-add=SYS_ADMIN
 $(DOCKER_STP)_RUN_OPT += -v /etc/sonic:/etc/sonic:ro
 
+ifeq ($(ENABLE_SWITCHDEV),y)
+# SWITCHDEV: expose /sys so stpsync can read kernel link speed (no ASIC speed source).
+$(DOCKER_STP)_RUN_OPT += -v /sys:/sys:ro
+endif
+
 $(DOCKER_STP)_BASE_IMAGE_FILES += stpctl:/usr/bin/stpctl
 
 SONIC_TRIXIE_DOCKERS += $(DOCKER_STP)

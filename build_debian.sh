@@ -919,7 +919,7 @@ if [ "$BUILD_REDUCE_IMAGE_SIZE" = "y" ]; then
       --remove-licenses
 fi
 
-sudo mksquashfs $FILESYSTEM_ROOT $FILESYSTEM_SQUASHFS -comp zstd -b 1M -e boot -e var/lib/docker -e $PLATFORM_DIR
+sudo mksquashfs $FILESYSTEM_ROOT $FILESYSTEM_SQUASHFS -comp zstd -b 256K -processors 4 -e boot -e var/lib/docker -e $PLATFORM_DIR
 
 ## Reduce /boot permission
 sudo chmod -R go-wx $FILESYSTEM_ROOT/boot

@@ -34,4 +34,8 @@ dependent_startup=true
 {% set include_swssconfig = true %}
 {% set swss_priority_base = 0 %}
 
+{% if QEMU_SWITCHDEV | default(false) %}
+{% include "supervisord.conf.switchdev.j2" %}
+{% else %}
 {% include "supervisord.conf.common.j2" %}
+{% endif %}

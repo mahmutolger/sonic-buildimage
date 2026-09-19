@@ -61,7 +61,9 @@ RUN apt-get purge -y build-essential python3-dev
 # Copy all Jinja2 template files into the templates folder
 COPY ["*.j2", "/usr/share/sonic/templates/"]
 
-RUN sonic-cfggen -a "{\"ENABLE_ASAN\":\"{{ENABLE_ASAN}}\"}" -t /usr/share/sonic/templates/docker-init.j2 > /usr/bin/docker-init.sh
+{% set qemu_switchdev = ENABLE_SWITCHDEV == "y" and CONFIGURED_PLATFORM == "vs" %}
+COPY ["switchdev-port-init.py", "/usr/bin/switchdev-port-init.py"]
+RUN sonic-cfggen -a "{\"ENABLE_ASAN\":\"{{ENABLE_ASAN}}\",\"QEMU_SWITCHDEV\":{{ qemu_switchdev | lower }}}" -t /usr/share/sonic/templates/docker-init.j2 > /usr/bin/docker-init.sh
 RUN rm -f /usr/share/sonic/templates/docker-init.j2
 RUN chmod 755 /usr/bin/docker-init.sh
 

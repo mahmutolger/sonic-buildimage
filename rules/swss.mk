@@ -15,7 +15,9 @@ SONIC_DPKG_DEBS += $(SWSS)
 
 # SWITCHDEV mode: compile orchagent + mgrds with SWITCHDEV_FLAG so the
 # `#ifdef SWITCHDEV_FLAG return 0` guards in their main() take effect.
+ifeq ($(ENABLE_SWITCHDEV),y)
 $(SWSS)_BUILD_ENV = DEB_CPPFLAGS_APPEND="-DSWITCHDEV_FLAG"
+endif
 
 SWSS_DBG = swss-dbg_1.0.0_$(CONFIGURED_ARCH).deb
 $(SWSS_DBG)_DEPENDS += $(SWSS)

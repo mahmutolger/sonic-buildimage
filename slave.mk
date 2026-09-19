@@ -295,6 +295,7 @@ override ENABLE_ASAN = n
 endif
 endif
 export ENABLE_ASAN
+export ENABLE_SWITCHDEV
 
 include $(RULES_PATH)/functions
 

@@ -1,0 +1,5 @@
+{# One list for switchdev supervision and process health. #}
+{% set switchdev_managers = ["portsyncd", "portmgrd", "vlanmgrd", "intfmgrd", "nbrmgrd", "vrfmgrd", "aclmgrd", "mirrormgrd", "policermgrd", "nvgretunnelmgrd", "qosmgrd"] %}
+{% for name in switchdev_managers %}
+program:{{ name }}
+{% endfor %}

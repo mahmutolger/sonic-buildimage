@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 
+{% if QEMU_SWITCHDEV | default(false) %}
+# Baked into the image at build time; cannot accidentally enable on hardware.
+export SWITCHDEV_FLAG=1
+if ! /usr/bin/python3 /usr/bin/switchdev-port-init.py; then
+    echo "Switchdev NIC initialization failed; refusing to start managers" >&2
+    exit 1
+fi
+{% endif %}
 mkdir -p /etc/swss/config.d/
 mkdir -p /etc/supervisor/
 mkdir -p /etc/supervisor/conf.d/
@@ -8,9 +16,9 @@ mkdir -p /dev/shm/supervisor/
 CFGGEN_PARAMS=" \
     -d \
 {% if ENABLE_ASAN == "y" %}
-    -a "{\"ENABLE_ASAN\":\"{{ENABLE_ASAN}}\",\"ASIC_VENDOR\":\"${ASIC_VENDOR:-unknown}\"}" \
+    -a "{\"ENABLE_ASAN\":\"{{ENABLE_ASAN}}\",\"ASIC_VENDOR\":\"${ASIC_VENDOR:-unknown}\",\"QEMU_SWITCHDEV\":{{ (QEMU_SWITCHDEV | default(false)) | lower }}}" \
 {% else %}
-    -a "{\"ASIC_VENDOR\":\"${ASIC_VENDOR:-unknown}\"}" \
+    -a "{\"ASIC_VENDOR\":\"${ASIC_VENDOR:-unknown}\",\"QEMU_SWITCHDEV\":{{ (QEMU_SWITCHDEV | default(false)) | lower }}}" \
 {% endif %}
     -y /etc/sonic/constants.yml \
     -t /usr/share/sonic/templates/orch_zmq_tables.conf.j2,/etc/swss/orch_zmq_tables.conf \
@@ -49,10 +57,20 @@ if [ "$VLAN" != "" ]; then
     cp /usr/share/sonic/templates/ndppd.conf /etc/supervisor/conf.d/
 fi
 
+{% if not (QEMU_SWITCHDEV | default(false)) %}
 if [ "$SUBTYPE" == "DualToR" ]; then
     cp /usr/share/sonic/templates/tunnel_packet_handler.conf /etc/supervisor/conf.d/
 fi
 
+{% endif %}
+{% if QEMU_SWITCHDEV | default(false) %}
+# These optional VLAN helpers consume kernel/STATE_DB state, not SAI config.
+for conf in arp_update.conf ndppd.conf; do
+    if [ -f "/etc/supervisor/conf.d/$conf" ]; then
+        sed -i 's/dependent_startup_wait_for=swssconfig:exited/dependent_startup_wait_for=vlanmgrd:running intfmgrd:running/' "/etc/supervisor/conf.d/$conf"
+    fi
+done
+{% endif %}
 IS_SUPERVISOR=/etc/sonic/chassisdb.conf
 USE_PCI_ID_IN_CHASSIS_STATE_DB=/usr/share/sonic/platform/use_pci_id_chassis
 ASIC_ID="asic$NAMESPACE_ID"

@@ -1,0 +1,21 @@
+{# NIC mapping and CONFIG_DB loading finish before Supervisor starts. Managers
+   retry individual ports until portsyncd publishes their observed STATE_DB state.
+   Never gate on every configured port: virtual machines may expose fewer NICs. #}
+{% from "switchdev-managers.j2" import switchdev_managers %}
+{% for name in switchdev_managers %}
+[program:{{ name }}]
+command=/usr/bin/{{ name }}
+priority={{ 3 if name == "portsyncd" else 4 }}
+autostart=false
+autorestart=unexpected
+stdout_logfile=NONE
+stdout_syslog=true
+stderr_logfile=NONE
+stderr_syslog=true
+dependent_startup=true
+dependent_startup_wait_for={{ "rsyslogd:running" if name == "portsyncd" else "portsyncd:running" }}
+{% if ENABLE_ASAN == "y" %}
+environment=ASAN_OPTIONS="log_path=/var/log/asan/{{ name }}-asan.log:print_suppressions=0"
+{% endif %}
+
+{% endfor %}

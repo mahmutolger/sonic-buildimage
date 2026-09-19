@@ -456,3 +456,7 @@ SBOM_INCLUDE_LICENSES ?= y
 # (SPDX conversion, provenance emit, license resolution) always
 # warn-and-continue regardless.
 SBOM_STRICT ?= y
+
+# Kernel dataplane: bypass APP_DB/SAI and enable VS switchdev startup.
+# Rebuild swss-common, sairedis, swss and their container images when changed.
+ENABLE_SWITCHDEV ?= n

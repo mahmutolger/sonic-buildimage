@@ -17,7 +17,9 @@ SONIC_DPKG_DEBS += $(LIBSWSSCOMMON)
 
 # SWITCHDEV mode: compile libswsscommon with SWITCHDEV_FLAG so APP_DB writes
 # (ProducerStateTable) and reads (ConsumerTable) become no-ops.
+ifeq ($(ENABLE_SWITCHDEV),y)
 $(LIBSWSSCOMMON)_BUILD_ENV = DEB_CPPFLAGS_APPEND="-DSWITCHDEV_FLAG"
+endif
 
 LIBSWSSCOMMON_DEV = $(LIBSWSSCOMMON_NAME)-dev_$(LIBSWSSCOMMON_VERSION)_$(CONFIGURED_ARCH).deb
 $(eval $(call add_derived_package,$(LIBSWSSCOMMON),$(LIBSWSSCOMMON_DEV)))
