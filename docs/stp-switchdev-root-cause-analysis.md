@@ -28,6 +28,23 @@ asynchronous link-event/reconciliation race, not proof that the current patch
 is complete.  The implementation changes after commit `b11acf887` therefore
 remain uncommitted pending a deterministic passing failover and restore run.
 
+### Follow-up result (2026-09-22)
+
+Kernel link reconciliation now audits `IFF_UP|IFF_RUNNING` every second in
+addition to consuming corrected rtnetlink messages.  Link shutdown consistently
+programs the affected VLAN port to disabled and the backup port to forwarding.
+The FDB dump decoder now handles both Linux representations: a port in
+`ndm_ifindex`, or a bridge in `ndm_ifindex` with the port in `NDA_IFINDEX`.
+Live capture confirms the root flushes stale FDB state and transmits tagged
+VLAN 100 ICMP frames on its selected Ethernet4 backup port.
+
+The remaining end-to-end failure is in the GNS3 cabling.  During that same
+capture, sw3 Ethernet4 received zero of the frames transmitted by sw1
+Ethernet4, while its FDB learned sw2's MAC on Ethernet4.  Therefore those two
+ports are not opposite ends of the expected backup link.  The lab must connect
+sw1 Ethernet4 directly to sw3 Ethernet4 before the failover ping can validate
+the completed software path.
+
 ## Executive finding
 
 The STP failure occurs before the Linux bridge or switchdev driver receives an STP state transition. `stpmgrd` reads the configuration, but `StpMgr::sendMsgStpd()` leaves the IPC envelope's `proto_mode` field at its zero value, `L2_NONE`. `stpd` dispatches bridge, VLAN, port, and VLAN-member messages only when that envelope field is `L2_PVSTP` or `L2_MSTP`, so it silently ignores the configuration. This directly explains the empty `stpctl` output and the absence of BPDUs.
